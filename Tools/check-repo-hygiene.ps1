@@ -51,6 +51,7 @@ try {
         '.editorconfig',
         'Code/AGENTS.md',
         '.github/CODEOWNERS',
+        '.github/dependabot.yml',
         '.github/PULL_REQUEST_TEMPLATE.md',
         '.github/ISSUE_TEMPLATE/config.yml',
         '.github/workflows/repo-validation.yml',
@@ -130,17 +131,16 @@ try {
             continue
         }
 
-        $fullPath = Join-Path $repoRoot $normalized
-        if (-not (Test-Path -LiteralPath $fullPath -PathType Leaf)) {
-            continue
-        }
-
-        $fileInfo = Get-Item -LiteralPath $fullPath
-        if ($fileInfo.Length -gt 1048576) {
+        $fullPath = [System.IO.Path]::GetFullPath((Join-Path $repoRoot $normalized))
+        if (-not [System.IO.File]::Exists($fullPath)) {
             continue
         }
 
         $bytes = [System.IO.File]::ReadAllBytes($fullPath)
+        if ($bytes.Length -gt 1048576) {
+            continue
+        }
+
         if ($bytes -contains 0) {
             continue
         }

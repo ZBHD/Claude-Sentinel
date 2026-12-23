@@ -50,6 +50,8 @@ Temp/                     # Git 忽略
 
 `pr-governance.yml` 校验 PR 标题是否符合中文类型前缀，并在 PR 更新时输出变更规模、文档/日志配套情况与高风险路径摘要。标题不合规会阻断检查。
 
+工作流引用的第三方 Action 固定到完整提交 SHA，并通过 `.github/dependabot.yml` 每周检查 GitHub Actions 更新；升级 PR 必须重新通过两条流水线后合入。
+
 ## 决策记录
 
 目录与 Git 治理的取舍见 [`ADR-001`](../ADR/2026-12-23-adr-001-workspace-layout-and-git-governance.md)。
