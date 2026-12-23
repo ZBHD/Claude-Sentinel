@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全漏洞私密上报
+    url: https://github.com/ZBHD/Claude-Sentinel/security/advisories/new
+    about: 请勿在公开 Issue 中披露漏洞细节、利用代码或真实凭据。
+  - name: 协作与贡献指南
+    url: https://github.com/ZBHD/Claude-Sentinel/blob/main/CONTRIBUTING.md
+    about: 提交 Issue 或 PR 前，请先了解分支、提交与文档门禁要求。

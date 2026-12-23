@@ -1,0 +1,37 @@
+name: 工程任务
+description: 登记重构、测试、治理、部署或维护任务
+title: "[任务] "
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: 任务目标
+      description: 要达成什么可验证的结果？
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 范围与边界
+      description: 明确包含与不包含的内容，以及涉及的目录。
+    validations:
+      required: true
+  - type: textarea
+    id: checklist
+    attributes:
+      label: 执行清单
+      description: 拆分关键步骤、验证与回滚安排。
+      placeholder: |
+        - [ ] 更新设计或计划文档
+        - [ ] 完成改动
+        - [ ] 执行验证并记录结果
+        - [ ] 更新开发日志
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: 风险与依赖
+      description: 列出阻塞项、外部依赖、迁移或回滚风险。
+    validations:
+      required: false

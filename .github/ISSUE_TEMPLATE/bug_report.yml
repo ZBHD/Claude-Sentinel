@@ -1,0 +1,51 @@
+name: 缺陷报告
+description: 报告可复现的功能异常、崩溃或行为偏差
+title: "[缺陷] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。请先移除所有真实凭据、Token、Cookie、私钥与个人敏感数据。
+        安全漏洞请使用仓库的私密安全通告上报，不要在此公开细节。
+  - type: textarea
+    id: summary
+    attributes:
+      label: 问题描述
+      description: 实际发生了什么，与预期行为有何差异？
+      placeholder: 简明描述问题与影响。
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      description: 提供最小、可重复的操作步骤。
+      placeholder: |
+        1. 准备环境……
+        2. 执行……
+        3. 观察到……
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期行为
+      description: 你期望得到什么结果？
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 环境信息
+      description: 操作系统、运行时版本、提交哈希或分支等。
+      placeholder: 请勿粘贴密钥或敏感配置。
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 日志或补充材料
+      description: 仅粘贴已脱敏的相关日志、截图或测试输出。
+      render: text
+    validations:
+      required: false

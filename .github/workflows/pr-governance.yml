@@ -1,0 +1,118 @@
+name: PR 治理审计
+
+on:
+  pull_request:
+    types:
+      - opened
+      - edited
+      - synchronize
+      - reopened
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-governance-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-governance:
+    name: PR 标题与治理审计
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 校验中文 PR 标题
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        shell: pwsh
+        run: |
+          $title = ([string]$env:PR_TITLE).Trim()
+          $pattern = '^(新增|修复|优化|重构|文档|测试|配置|安全|回滚|发布|同步)[:：]\s*.+$'
+          if ($title -notmatch $pattern -or $title -notmatch '[\u4e00-\u9fff]') {
+            Write-Host "::error::PR 标题不符合中文规范：$title"
+            Write-Host '请使用格式：<类型>: <简明中文说明>'
+            Write-Host '允许类型：新增 / 修复 / 优化 / 重构 / 文档 / 测试 / 配置 / 安全 / 回滚 / 发布 / 同步'
+            exit 1
+          }
+          Write-Host "PR 标题校验通过：$title"
+
+      - name: 检出仓库以生成差异摘要
+        if: github.event.action != 'edited'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 输出变更规模与文档门禁摘要
+        if: github.event.action != 'edited'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: pwsh
+        run: |
+          $files = @(& git diff --name-only $env:BASE_SHA $env:HEAD_SHA)
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host '::error::无法计算 PR 差异'
+            exit 1
+          }
+          $files = @($files | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+
+          $numstat = @(& git diff --numstat $env:BASE_SHA $env:HEAD_SHA)
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host '::error::无法读取 PR 行数统计'
+            exit 1
+          }
+
+          $totalLines = 0
+          foreach ($entry in $numstat) {
+            $parts = $entry -split "`t"
+            if ($parts.Count -ge 2 -and $parts[0] -match '^\d+$' -and $parts[1] -match '^\d+$') {
+              $totalLines += [int]$parts[0] + [int]$parts[1]
+            }
+          }
+
+          if ($totalLines -le 50) {
+            $size = 'size/XS'
+          } elseif ($totalLines -le 200) {
+            $size = 'size/S'
+          } elseif ($totalLines -le 500) {
+            $size = 'size/M'
+          } elseif ($totalLines -le 1000) {
+            $size = 'size/L'
+          } else {
+            $size = 'size/XL'
+          }
+
+          $codeChanged = @($files | Where-Object { $_ -like 'Code/*' }).Count -gt 0
+          $docsOrLogsChanged = @(
+            $files | Where-Object { $_ -like 'Docs/*' -or $_ -like 'Logs/Dev/*' }
+          ).Count -gt 0
+          $highRiskFiles = @(
+            $files | Where-Object {
+              $_ -like '.github/*' -or
+              $_ -like 'Deploy/*' -or
+              $_ -eq 'AGENTS.md' -or
+              $_ -eq 'CONTRIBUTING.md' -or
+              $_ -eq 'SECURITY.md' -or
+              $_ -like 'Tools/check-repo-hygiene.ps1'
+            }
+          )
+
+          $summary = @(
+            '### PR 治理审计摘要',
+            '',
+            "- **变更文件数**：$($files.Count)",
+            "- **变更行数**：$totalLines（建议规模标签：``$size``）"
+          )
+
+          if ($highRiskFiles.Count -gt 0) {
+            $summary += "- **高风险路径**：命中 $($highRiskFiles.Count) 个治理、部署或源码入口文件，请由 ``CODEOWNERS`` 负责人复核。"
+          }
+          if ($codeChanged -and -not $docsOrLogsChanged) {
+            $summary += '- **文档门禁提醒**：本次修改了 `Code/`，但未检测到 `Docs/` 或 `Logs/Dev/` 更新。'
+          } else {
+            $summary += '- **文档与日志门禁**：检查正常。'
+          }
+
+          $rendered = $summary -join "`n"
+          Write-Host $rendered
+          Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value $rendered -Encoding utf8

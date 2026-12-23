@@ -1,0 +1,62 @@
+# 本地临时工作区
+/Temp/
+
+# 运行时日志（仅保留占位）
+/Logs/Runtime/*
+!/Logs/Runtime/.gitkeep
+
+# 本地敏感配置（仅允许共享示例模板）
+/.env
+/.env.*
+!/.env.example
+/Deploy/.env
+/Deploy/.env.*
+!/Deploy/.env.example
+
+# 证书、私钥与本地密钥材料
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# 本地数据库与运行数据
+/Deploy/data/
+/Deploy/*.db
+/Deploy/*.db-journal
+/Deploy/*.db-shm
+/Deploy/*.db-wal
+/Deploy/*.sqlite
+/Deploy/*.sqlite3
+
+# 常见依赖、缓存与构建产物
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+target/
+*.tsbuildinfo
+
+# 原始日志与临时转储
+*.log
+*.tmp
+*.temp
+
+# 编辑器与操作系统文件
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+/.idea/
+/.vscode/

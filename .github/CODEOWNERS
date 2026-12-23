@@ -1,0 +1,18 @@
+# Claude Sentinel 代码所有权配置
+# 默认由仓库维护者负责；团队扩大后再按模块拆分负责人。
+
+*                                       @ZBHD
+
+# 制度与协作入口
+/AGENTS.md                              @ZBHD
+/CONTRIBUTING.md                        @ZBHD
+/SECURITY.md                            @ZBHD
+/Docs/ADR/                              @ZBHD
+
+# 仓库治理、自动化与部署
+/.github/                               @ZBHD
+/Tools/check-repo-hygiene.ps1           @ZBHD
+/Deploy/                                @ZBHD
+
+# 源码区（技术选型落地后可按模块细分）
+/Code/                                  @ZBHD

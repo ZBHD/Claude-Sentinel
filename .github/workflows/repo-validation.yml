@@ -1,0 +1,28 @@
+name: 仓库规范校验
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repo-validation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hygiene:
+    name: 目录与敏感信息校验
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 执行仓库卫生校验
+        shell: pwsh
+        run: pwsh -NoProfile -File ./Tools/check-repo-hygiene.ps1
